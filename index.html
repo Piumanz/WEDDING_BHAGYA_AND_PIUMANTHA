@@ -45,18 +45,59 @@
             .editorial-card .edit-label { letter-spacing: 1px; }
         }
     
-        /* Intro lettering and panels only */
+        /* Ivory panels over the intro video only. */
         #intro-text-overlay p, #enter-btn-container {
-            background-color: rgba(59, 38, 55, .79);
-            border-color: rgba(201, 160, 84, .84);
-            box-shadow: 0 4px 16px rgba(42, 22, 37, .23);
+            background: rgba(253,251,247,.90);
+            border: 1px solid #AC94A6;
+            box-shadow: 0 4px 15px rgba(49,30,46,.14);
         }
-        #intro-text-overlay p, #enter-btn, #intro-text-overlay h2 {
-            color: #FDFBF7;
-            text-shadow: 0 1px 3px rgba(39, 22, 34, .55);
+        #intro-text-overlay p, #intro-text-overlay h2, #enter-btn {
+            color: #563653;
+            font-family: 'Playfair Display', serif;
+            text-shadow: none;
         }
+        #intro-text-overlay { max-width: 100%; min-width: 0; }
         #intro-text-overlay h2 {
-            text-shadow: 0 1px 3px rgba(35, 17, 31, .95), 0 2px 12px rgba(35, 17, 31, .85);
+            width: fit-content;
+            max-width: 100%;
+            box-sizing: border-box;
+            margin-inline: auto;
+            padding: .08em 0;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            text-shadow:
+                0 0 1px #fffdf8,
+                0 0 .045em #fffdf8,
+                0 0 .095em #fffdf8,
+                0 0 .14em #fffdf8,
+                0 0 .21em #fffdf8,
+                0 0 .31em rgba(255,250,239,.96),
+                0 0 .46em rgba(255,250,239,.88),
+                0 0 .65em rgba(255,250,239,.78);
+            text-wrap: balance;
+            line-height: 1.18;
+        }
+        @media (max-width: 480px) {
+            #intro-text-overlay h2 { font-size: min(9.4vw, 2.75rem); }
+        }
+
+        /* Welcome photograph: unboxed text in the names' original plum. */
+        .hero .hero-backdrop-box {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 13px 10px;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        .hero p, .hero .hero-names, .hero .ampersand, .hero .date {
+            color: #563653;
+            font-family: 'Playfair Display', serif;
+        }
+        .hero .date { font-variant-numeric: lining-nums; }
+        @media (max-width: 380px) {
+            .hero p { letter-spacing: clamp(2px, .9vw, 3.4px); }
         }
     </style></head><body>    <!-- BACKGROUND AUDIO PLAYER -->    <audio id="bg-music" loop>        <source src="background-music.mp3" type="audio/mp3">    </audio>    <!-- FLOATING MUSIC WIDGET BUTTON -->    <div id="music-pill" onclick="toggleMusic()">        <div class="music-icon-circle">            <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>        </div>        <span class="music-pill-text" id="music-pill-text">Tap For Music</span>    </div>    <!-- STICKY NAVIGATION BAR -->    <nav id="navbar">        <a href="#details">Details</a>        <a href="#gallery">Photos</a>        <a href="#rsvp-container" id="nav-rsvp">RSVP</a>        <a href="#wishes">Wishes</a>        <a href="#thank-you">Thank You</a>        <a href="#contact">Inquiries</a>    </nav>    <!-- INTRO VIDEO SCREEN -->    <div id="intro-screen">        <video id="intro-video-pc" autoplay muted playsinline><source src="background-pc.mp4" type="video/mp4"></video>        <video id="intro-video-mobile" autoplay muted playsinline><source src="background-mobile.mp4" type="video/mp4"></video>        <div class="intro-content-wrapper">            <div id="intro-text-overlay">                <p>Wedding Invitation</p>                <h2>Bhagya & Piumantha</h2>            </div>            <div id="enter-btn-container">                <button id="enter-btn">Tap here to unveil our wedding invitation</button>            </div>        </div>    </div>    <!-- 01. Welcome Section -->    <section class="hero">        <div class="hero-backdrop-box hidden">            <p>We are getting married</p>        </div>        <h1 class="hero-names hidden">            Bhagya <span class="ampersand">&</span> Piumantha        </h1>        <div class="hero-backdrop-box hidden" style="margin-top: 5px;">            <div class="date engravers-font">29 . 07 . 2027</div>        </div>    </section>    <!-- 02. Guest Greeting & Countdown Section -->    <section class="section-padding bg-white">        <div class="greeting-box hidden">            <h2 id="guest-greeting" class="serif" style="color: var(--gold); font-size: 2.5rem; margin-top:0;">Welcome,</h2>            <p>We are so excited to celebrate our special day with you. The countdown has officially begun!</p>            <div class="divider"></div>            <div class="countdown-container">                <div class="time-box"><span id="days" class="engravers-font">00</span><p>Days</p></div>                <div class="time-box"><span id="hours" class="engravers-font">00</span><p>Hours</p></div>                <div class="time-box"><span id="minutes" class="engravers-font">00</span><p>Mins</p></div>                <div class="time-box"><span id="seconds" class="engravers-font">00</span><p>Secs</p></div>            </div>        </div>    </section>    <!-- 03. When & Where Details Section -->    <section class="section-padding bg-cream" id="details">        <h2 class="section-title hidden" style="color:var(--dark);">When & Where</h2>        <div class="event-grid hidden">            <div class="editorial-card">                <div class="editorial-top-date">                    <span class="edit-label">The Date</span>                    <span class="edit-value engravers-font">2027.07.29</span>                    <span class="edit-sub">Thursday</span>                </div>                <div class="ceremony-divider"></div>                <div class="editorial-bottom-row">                    <div class="edit-block">                        <span class="edit-label">Arrival & Gathering</span>                        <span class="edit-value engravers-font">9:45 AM</span>                        <span class="edit-sub">Onwards</span>                    </div>                    <div class="edit-block">                        <span class="edit-label">Poruwa Ceremony</span>                        <span class="edit-value ceremony-time engravers-font">9:58 AM</span>                        <span class="edit-sub">Auspicious Time</span>                    </div>                </div>            </div>            <div class="map-card-arched">                <div class="arch-frame">                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3961.597793751079!2d80.3423435!3d7.4339663!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae33ba4acb686e9%3A0x4133679c8fdf897c!2sAsliya%20Golden%20Cassandra!5e0!3m2!1sen!2slk!4v1600000000000!5m2!1sen!2slk" allowfullscreen="" loading="lazy"></iframe>                </div>                <h4 style="font-family: 'Playfair Display', serif; font-size: 1.5rem; margin: 10px 0;">Asliya Golden Cassandra</h4>                <p style="color: gray; font-size: 0.95rem; margin-bottom: 20px;">Katupitiya Road, Dambokka, Kurunegala, Sri Lanka</p>                <a href="https://maps.app.goo.gl/oKcZP7XibugdRo1h9" target="_blank" class="btn">Get Directions</a>            </div>        </div>    </section>    <!-- 04. Preshoot Section -->    <section class="section-padding bg-white hidden" id="preshoot">        <h2 class="section-title">Pre-Shoot Moments</h2>        <p class="section-text">Our pre-shoot moments will be shared here soon.</p>        <div class="divider"></div>    </section>    <!-- 05. Photo Gallery Section (10 Photos) -->    <section class="section-padding bg-cream" id="gallery">        <h2 class="section-title hidden">Our Engagement Memories</h2>        <div class="slideshow-container hidden">            <div class="slide slider-fade"><img src="photo1.jpg" alt="Photo 1"></div>            <div class="slide slider-fade"><img src="photo2.jpg" alt="Photo 2"></div>            <div class="slide slider-fade"><img src="photo3.jpg" alt="Photo 3"></div>            <div class="slide slider-fade"><img src="photo4.jpg" alt="Photo 4"></div>            <div class="slide slider-fade"><img src="photo5.jpg" alt="Photo 5"></div>            <div class="slide slider-fade"><img src="photo6.jpg" alt="Photo 6"></div>            <div class="slide slider-fade"><img src="photo7.jpg" alt="Photo 7"></div>            <div class="slide slider-fade"><img src="photo8.jpg" alt="Photo 8"></div>            <div class="slide slider-fade"><img src="photo9.jpg" alt="Photo 9"></div>            <div class="slide slider-fade"><img src="photo10.jpg" alt="Photo 10"></div>            <a class="prev" onclick="changeSlide(-1)">&#10094;</a>            <a class="next" onclick="changeSlide(1)">&#10095;</a>        </div>        <div class="dot-container hidden" id="dot-wrap">            <span class="dot" onclick="currentSlide(1)"></span>            <span class="dot" onclick="currentSlide(2)"></span>            <span class="dot" onclick="currentSlide(3)"></span>            <span class="dot" onclick="currentSlide(4)"></span>            <span class="dot" onclick="currentSlide(5)"></span>            <span class="dot" onclick="currentSlide(6)"></span>            <span class="dot" onclick="currentSlide(7)"></span>            <span class="dot" onclick="currentSlide(8)"></span>            <span class="dot" onclick="currentSlide(9)"></span>            <span class="dot" onclick="currentSlide(10)"></span>        </div>    </section>    <!-- 06. RSVP Section -->    <section class="section-padding bg-white hidden" id="rsvp-container">        <h2 class="section-title" style="color:var(--dark);">RSVP</h2>        <p class="section-text">Kindly reply by June 29, 2027</p>        <div style="max-width:500px;margin:auto;text-align:left">
             <label for="replyName">Your name or family name</label>
