@@ -297,7 +297,7 @@
         #navbar { background-color: rgba(253,251,247,.96); }
         .bg-white { background-color: var(--ivory); }
         .bg-cream, #details .editorial-card, #details .map-card-arched, #details .ceremony-divider::before { background-color: #F7F3E9; }
-        #contact { background-color: #EBEEE5; border-top-color: var(--sage) !important; }
+        
 
         .hero-backdrop-box { background-color: rgba(253,251,247,.88); border-color: var(--lavender); }
         .hero-names { color: #563653; }
@@ -439,7 +439,9 @@
 #countdown [hidden] {display:none!important}
 </style>
 <style>
-#contact {padding:40px 20px 90px; border-top:1px solid var(--sage);text-align:center}
+#wedding-signature {display:flex;justify-content:center;align-items:center;gap:.38em;padding:36px 12px 88px;background:#FDFBF7;color:#563653;font:400 clamp(1.2rem,5.6vw,1.8rem)/1.4 'Playfair Display',Georgia,serif}
+#wedding-signature svg {width:.91em;height:.91em;flex:none}
+#contact {padding:40px 20px 36px; border-top:none;text-align:center}
 #contact h2 {font-size:2rem;color:var(--gold);margin:0 0 24px}
 #contact .call-list {display:flex;justify-content:center;flex-wrap:wrap;gap:16px 42px;font-size:1.1rem}
 #contact a {display:inline-flex;align-items:center;min-height:46px;padding:0 10px;color:var(--gold);font-weight:500;text-underline-offset:5px;white-space:nowrap}
@@ -584,12 +586,12 @@
                 <div class="editorial-bottom-row">
                     <div class="edit-block">
                         <span class="edit-label">Arrival & Gathering</span>
-                        <span class="edit-value engravers-font">9:45 AM</span>
+                        <span class="edit-value engravers-font">9:30 AM</span>
                         <span class="edit-sub">Onwards</span>
                     </div>
                     <div class="edit-block">
                         <span class="edit-label">Poruwa Ceremony</span>
-                        <span class="edit-value ceremony-time engravers-font">9:58 AM</span>
+                        <span class="edit-value ceremony-time engravers-font">9:48 AM</span>
                         <span class="edit-sub">Auspicious Time</span>
                     </div>
                 </div>
@@ -696,10 +698,10 @@
 
     <!-- 09. Thank You Card Section -->
     <section class="section-padding bg-white hidden" id="thank-you">
-        <h2 class="section-title">Wedding Thank You</h2>
+        <h2 class="section-title">Thank You</h2>
         <p class="section-text">From the bottom of our hearts, thank you for making our special day unforgettable.</p>
         <div style="max-width: 600px; margin: 0 auto;">
-            <img src="thankyou-card.jpg" alt="Wedding Thank You Card" style="width: 100%; height: auto; display: block; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+            <img src="thankyou-card.jpg" alt="Thank You Card" style="width: 100%; height: auto; display: block; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
         </div>
     </section>
 
@@ -708,15 +710,23 @@
         <h2 id="inquiries-title">Inquiries</h2>
         <div class="call-list">
             <div>Mr. Piumantha<br><a href="tel:+94719428171" aria-label="Call Mr. Piumantha at +94 71 942 8171">+94 71 942 8171</a></div>
-            <div>Mr. Munasinghe<br><a href="tel:+94771172646" aria-label="Call Mr. Munasinghe at +94 77 117 2646">+94 77 117 2646</a></div>
+            <div>Mrs. Bhagya<br><a href="tel:+94767278171" aria-label="Call Mrs. Bhagya at +94 76 727 8171">+94 76 727 8171</a></div>
         </div>
     </section>
+
+    <footer id="wedding-signature">
+        Bhagya
+        <svg viewBox="0 0 24 24" role="img" aria-label="love" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round">
+            <path d="M12 21C9 18.4 2 13.4 2 7.9C2 2.5 8.7 1 12 6C15.3 1 22 2.5 22 7.9C22 13.4 15 18.4 12 21Z"/>
+        </svg>
+        Piumantha
+    </footer>
 
     <!-- --- JAVASCRIPT --- -->
     <script>
         const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzxrThds-FXoVX5bXybD7NFkhIvuSkBC5aTmHARExp7ou4pIDWVBg9rsKyJOTBybSrDfA/exec';
         const PHONE_NUMBER = '94719428171';
-        const WEDDING_DATE = new Date("2027-07-29T09:58:00+05:30").getTime();
+        const WEDDING_DATE = new Date("2027-07-29T09:48:00+05:30").getTime();
         const WEDDING_DAY_START = new Date("2027-07-29T00:00:00+05:30").getTime();
 
         const introVideoPC = document.getElementById('intro-video-pc');
