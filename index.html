@@ -432,6 +432,14 @@
 #countdown .time-box p {font-size:clamp(.56rem,2.45vw,.75rem);letter-spacing:.06em;margin-top:7px}
 #countdown [hidden] {display:none!important}
 </style>
+<style>
+#contact {padding:40px 20px 90px; border-top:1px solid var(--sage);text-align:center}
+#contact h2 {font-size:2rem;color:var(--gold);margin:0 0 24px}
+#contact .call-list {display:flex;justify-content:center;flex-wrap:wrap;gap:16px 42px;font-size:1.1rem}
+#contact a {display:inline-flex;align-items:center;min-height:46px;padding:0 10px;color:var(--gold);font-weight:500;text-underline-offset:5px;white-space:nowrap}
+#contact a:focus-visible {outline:2px solid currentColor}
+@media(max-width:520px){#contact .call-list {flex-direction:column}}
+</style>
 </head>
 <body>
 
@@ -464,11 +472,11 @@
         <video id="intro-video-mobile" autoplay muted playsinline><source src="background-mobile.mp4" type="video/mp4"></video>
         <div class="intro-content-wrapper">
             <div id="intro-text-overlay">
-                <p>Wedding Invitation</p>
+                <p>OUR FOREVER BEGINS</p>
                 <h2>Bhagya & Piumantha</h2>
             </div>
             <div id="enter-btn-container">
-                <button id="enter-btn">Tap here to unveil our wedding invitation</button>
+                <button id="enter-btn">TAP TO UNVEIL OUR WEDDING INVITATION</button>
             </div>
         </div>
     </div>
@@ -638,9 +646,11 @@
     </section>
 
     <!-- 10. Inquiries Contact Section -->
-    <section class="section-padding bg-cream" id="contact" style="padding: 40px 20px; border-top: 1px solid #eaeaea; text-align: center;">
-        <div style="max-width: 600px; margin: 0 auto; text-align: center;">
-            <p style="margin: 0; font-size: 1.1rem; color: var(--dark);">For inquiries, contact: <a href="tel:94719428171" style="color:var(--gold); font-weight:500; text-decoration:none;">+94 71 942 8171</a></p>
+    <section class="section-padding bg-cream" id="contact" aria-labelledby="inquiries-title">
+        <h2 id="inquiries-title">Inquiries</h2>
+        <div class="call-list">
+            <div>Mr. Piumantha<br><a href="tel:+94719428171" aria-label="Call Mr. Piumantha at +94 71 942 8171">+94 71 942 8171</a></div>
+            <div>Mr. Munasinghe<br><a href="tel:+94771172646" aria-label="Call Mr. Munasinghe at +94 77 117 2646">+94 77 117 2646</a></div>
         </div>
     </section>
 
