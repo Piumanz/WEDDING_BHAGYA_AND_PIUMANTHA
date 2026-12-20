@@ -153,7 +153,7 @@
             const data=new FormData();
             data.append('name',name);
             data.append('wish',text);
-            const message='Hi Bhagya & Piumantha! ✨\n\nSending you love and wishes!\n\n"'+text+'"\n\n- '+name;
+            const message='Hi Bhagya & Piumantha! ✨\n\nSending you love and wishes!\n\n"'+text+'"\n\nWarm regards,\n'+name;
             if(await sendToSheet(data,note,['sendWish','wish-name','wish-text'].map(field),
                 'Thank you! Your wish has been saved.',message)){
                 field('wish-text').value='';
