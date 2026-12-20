@@ -508,15 +508,22 @@
 #open-card {display:block;width:100%;max-width:600px;margin:auto;border:0;padding:0;background:transparent;color:var(--gold);cursor:zoom-in;font:500 .94rem 'Outfit',sans-serif}
 #open-card span {display:inline-block;margin-top:15px;text-decoration:underline;text-underline-offset:4px}
 #card-viewer {position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;box-sizing:border-box;padding:0;border:none;margin:0;background:#241c24;color:#fdfbf7;overflow:hidden;overscroll-behavior:none}
-#card-viewer[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#card-viewer[open] {display:grid;grid-template-rows:auto minmax(0,1fr)}
 #card-viewer::backdrop {background:#241c24}
-#card-viewer header,#card-viewer .controls {display:flex;align-items:center;justify-content:space-between;padding:calc(6px + env(safe-area-inset-top)) 14px 6px;font:1.2rem 'Playfair Display',serif}
-#card-viewer .controls {justify-content:center;gap:12px;padding:10px 8px calc(12px + env(safe-area-inset-bottom))}
+#card-viewer header {display:flex;align-items:center;justify-content:space-between;padding:calc(6px + env(safe-area-inset-top)) 14px 6px;font:1.2rem 'Playfair Display',serif}
 #card-viewer button {border:1px solid #ac94a6;min-width:44px;height:44px;border-radius:24px;background:#fdfbf7;color:#563653;font:24px Arial;cursor:pointer;touch-action:manipulation}
-#card-viewer button:disabled {opacity:.45}
-#card-viewer #card-reset {min-width:80px;font:500 16px 'Outfit',sans-serif}
 #card-stage {position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #card-large {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+</style>
+<style>
+#preshoot-grid:not([hidden]) {display:grid;max-width:1000px;margin:30px auto 0;gap:clamp(8px,1.6vw,18px);grid-template-columns:repeat(3,minmax(0,1fr))}
+#preshoot-grid {align-items:center}
+#preshoot-grid img {width:100%;height:auto;display:block;border-radius:8px}
+#preshoot-grid img:only-child {grid-column:1/-1;max-width:550px;justify-self:center}
+#card-save {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 15px;margin:0 10px 0 auto;background:#fdfbf7;color:#563653;border-radius:24px;font:500 .95rem 'Outfit',sans-serif;text-decoration:none}
+#card-save:focus-visible {outline:2px solid #fdfbf7;outline-offset:3px}
+@media(max-width:350px){#card-viewer header {font-size:1rem;padding-inline:8px} #card-save {padding-inline:10px;margin-right:6px}}
+@media(max-width:640px){#preshoot-grid:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -668,8 +675,11 @@
     <!-- 05. Preshoot Section -->
     <section class="section-padding bg-white hidden" id="preshoot">
         <h2 class="section-title">Pre-Shoot Moments</h2>
-        <p class="section-text">Our pre-shoot moments will be shared here soon.</p>
-        <div class="divider"></div>
+        <div id="preshoot-soon">
+            <p class="section-text">Our pre-shoot moments will be shared here soon.</p>
+            <div class="divider"></div>
+        </div>
+        <div id="preshoot-grid" hidden></div>
     </section>
 
     <!-- 06. Photo Gallery Section (10 Photos) -->
@@ -909,6 +919,47 @@
             });
             document.getElementById('wedding-signature').style.backgroundColor=cream?'#F7F3E9':'#FDFBF7';
         }
+        const shootGrid=document.getElementById('preshoot-grid');
+        const shootSoon=document.getElementById('preshoot-soon');
+        let shootLimit=0, shootGeneration=0, shootRunning=false;
+        const loadedShots=new Map();
+        function setPreShoot(config){
+            const limit=config && config.mode==='SHOW' && Number.isInteger(config.count) &&
+                config.count>0 && config.count<=100 ? config.count : 0;
+            if(limit!==shootLimit){
+                shootLimit=limit;shootGeneration++;shootRunning=false;
+                for(const [n,btn] of loadedShots) if(n>limit){btn.remove();loadedShots.delete(n);}
+                shootGrid.hidden=!loadedShots.size;
+                shootSoon.hidden=!!loadedShots.size;
+            }
+            if(!limit || shootRunning || loadedShots.size===limit)return;
+            shootRunning=true;
+            const batch=shootGeneration;
+            let next=1;
+            async function worker(){
+                while(batch===shootGeneration && next<=limit){
+                    const n=next++;
+                    if(loadedShots.has(n))continue;
+                    const img=new Image();
+                    img.alt='Bhagya and Piumantha · Pre-shoot photo '+n;
+                    const ok=await new Promise(resolve=>{
+                        img.onload=()=>resolve(true);
+                        img.onerror=()=>resolve(false);
+                        img.src='preshoot'+n+'.jpg';
+                    });
+                    if(!ok || batch!==shootGeneration)continue;
+                    img.dataset.index=n;
+                    const after=Array.from(shootGrid.children).find(b=>Number(b.dataset.index)>n);
+                    shootGrid.insertBefore(img,after||null);
+                    loadedShots.set(n,img);
+                    shootSoon.hidden=true;
+                    shootGrid.hidden=false;
+                }
+            }
+            Promise.all([worker(),worker(),worker()]).finally(()=>{
+                if(batch===shootGeneration)shootRunning=false;
+            });
+        }
         const statusBox = document.getElementById('settings-check');
         const checking = new URLSearchParams(location.search).get('settingscheck')==='1';
         function reportState(message) {
@@ -940,7 +991,8 @@
                     }
                 }
                 if(data.version<3) schedule.push(defaultSchedule[3]);
-                reportState(data.version===3?'Google Sheets connected':'Update WebsiteSettings deployment for Countdown');
+                setPreShoot(data.photos);
+                reportState(!data.photos?'Update WebsiteSettings deployment for photos':data.version===3?'Google Sheets connected · Pre-Shoot '+data.photos.mode+' ('+data.photos.count+')':'Update WebsiteSettings deployment for Countdown');
             } catch(err) {
                 reportState(schedule===defaultSchedule ? 'Using built-in schedule' : 'Using last loaded settings');
             } finally {
@@ -995,19 +1047,16 @@
         startSlider();
     </script>
     <dialog id="card-viewer" aria-labelledby="card-heading">
-        <header><span id="card-heading">Thank You</span><button id="card-close" aria-label="Close" autofocus>×</button></header>
+        <header><span id="card-heading">Thank You</span>
+            <a id="card-save" href="thankyou-card.jpg" download="Bhagya-and-Piumantha-Thank-You.jpg" aria-label="Save thank you card photo">Save photo</a>
+            <button id="card-close" aria-label="Close" autofocus>×</button></header>
         <div id="card-stage"><img id="card-large" alt="Bhagya and Piumantha’s thank you card" draggable="false"></div>
-        <div class="controls">
-            <button id="card-minus" aria-label="Zoom out">−</button>
-            <button id="card-reset" aria-label="Reset zoom" title="Reset zoom">100%</button>
-            <button id="card-plus" aria-label="Zoom in">+</button>
-        </div>
     </dialog>
     <script>
 (() => {
   const byId = id => document.getElementById(id);
   const trigger=byId('open-card'), dialog=byId('card-viewer'), stage=byId('card-stage');
-  const photo=byId('card-large'), source=trigger.querySelector('img');
+  const photo=byId('card-large');
   const points=new Map();
   let scale=1,x=0,y=0,oldOverflow='',lastTap=null,down=null;
   const clamp=(n,limit)=>Math.min(limit,Math.max(-limit,n));
@@ -1016,9 +1065,6 @@
     x=clamp(x,Math.max(0,(photo.naturalWidth*fit*scale-stage.clientWidth)/2));
     y=clamp(y,Math.max(0,(photo.naturalHeight*fit*scale-stage.clientHeight)/2));
     photo.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';
-    byId('card-reset').textContent=Math.round(scale*100)+'%';
-    byId('card-minus').disabled=scale<=1;
-    byId('card-plus').disabled=scale>=5;
     stage.style.cursor=scale>1?'grab':'zoom-in';
   }
   function zoom(next,px=0,py=0,dx=0,dy=0){
@@ -1037,7 +1083,10 @@
     return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
   }
   trigger.onclick=()=>{
-    if(byId('thank-you').hidden || dialog.open)return;
+    if(dialog.open || byId('thank-you').hidden)return;
+    const source=trigger.querySelector('img');
+    byId('card-save').href=source.currentSrc||source.src;
+    photo.alt=source.alt;
     if(!dialog.showModal){window.open(source.src,'_blank','noopener');return}
     oldOverflow=document.body.style.overflowY;
     document.body.style.overflowY='hidden';
@@ -1054,9 +1103,6 @@
     if(dialog.open && byId('thank-you').hidden)dialog.close();
   }).observe(byId('thank-you'),{attributes:true,attributeFilter:['hidden']});
   byId('card-close').onclick=()=>dialog.close();
-  byId('card-plus').onclick=()=>zoom(scale+.5);
-  byId('card-minus').onclick=()=>zoom(scale-.5);
-  byId('card-reset').onclick=()=>zoom(1);
   stage.onpointerdown=e=>{
     if(e.button!==0 || points.size>=2)return;
     stage.setPointerCapture(e.pointerId);
