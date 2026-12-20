@@ -516,14 +516,13 @@
 #card-large {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 </style>
 <style>
-#preshoot-grid:not([hidden]) {display:grid;max-width:1000px;margin:30px auto 0;gap:clamp(8px,1.6vw,18px);grid-template-columns:repeat(3,minmax(0,1fr))}
-#preshoot-grid {align-items:center}
-#preshoot-grid img {width:100%;height:auto;display:block;border-radius:8px}
-#preshoot-grid img:only-child {grid-column:1/-1;max-width:550px;justify-self:center}
+#preshoot [hidden] {display:none!important}
+#preshoot button {border:0}
+#preshoot .dot {padding:0}
+#shoot-frame {display:block;touch-action:pan-y pinch-zoom}
 #card-save {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 15px;margin:0 10px 0 auto;background:#fdfbf7;color:#563653;border-radius:24px;font:500 .95rem 'Outfit',sans-serif;text-decoration:none}
 #card-save:focus-visible {outline:2px solid #fdfbf7;outline-offset:3px}
 @media(max-width:350px){#card-viewer header {font-size:1rem;padding-inline:8px} #card-save {padding-inline:10px;margin-right:6px}}
-@media(max-width:640px){#preshoot-grid:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -679,7 +678,14 @@
             <p class="section-text">Our pre-shoot moments will be shared here soon.</p>
             <div class="divider"></div>
         </div>
-        <div id="preshoot-grid" hidden></div>
+        <div id="shoot-slider" hidden>
+            <div class="slideshow-container">
+                <div class="slide" id="shoot-frame"></div>
+                <button type="button" class="prev" id="shoot-prev" aria-label="Previous pre-shoot photo">❮</button>
+                <button type="button" class="next" id="shoot-next" aria-label="Next pre-shoot photo">❯</button>
+            </div>
+            <div class="dot-container" id="shoot-dots"></div>
+        </div>
     </section>
 
     <!-- 06. Photo Gallery Section (10 Photos) -->
@@ -919,18 +925,63 @@
             });
             document.getElementById('wedding-signature').style.backgroundColor=cream?'#F7F3E9':'#FDFBF7';
         }
-        const shootGrid=document.getElementById('preshoot-grid');
+        const shootSlider=document.getElementById('shoot-slider');
         const shootSoon=document.getElementById('preshoot-soon');
+        const frame=document.getElementById('shoot-frame');
+        const shootDots=document.getElementById('shoot-dots');
+        const shootPrev=document.getElementById('shoot-prev');
+        const shootNext=document.getElementById('shoot-next');
         let shootLimit=0, shootGeneration=0, shootRunning=false;
         const loadedShots=new Map();
+        let order=[], currentShot=null, shootTimer, touchStart=null;
+        function showShot(n){
+            clearTimeout(shootTimer);
+            currentShot=n;
+            const img=loadedShots.get(n);
+            if(!img){frame.replaceChildren();return;}
+            if(frame.firstChild!==img)frame.replaceChildren(img);
+            order.forEach((id,i)=>{
+                const dot=shootDots.children[i];
+                dot.classList.toggle('dot-active',id===n);
+                dot.setAttribute('aria-current',String(id===n));
+            });
+            if(order.length>1)shootTimer=setTimeout(()=>stepShot(1),3000);
+        }
+        function stepShot(delta){
+            if(order.length>1)showShot(order[(order.indexOf(currentShot)+delta+order.length)%order.length]);
+        }
+        function refreshShots(){
+            order=[...loadedShots.keys()].sort((a,b)=>a-b);
+            shootSlider.hidden=!order.length;
+            shootSoon.hidden=!!order.length;
+            shootPrev.hidden=shootNext.hidden=shootDots.hidden=order.length<2;
+            shootDots.replaceChildren(...order.map(n=>{
+                const dot=document.createElement('button');
+                dot.type='button';
+                dot.className='dot';
+                dot.setAttribute('aria-label','Show pre-shoot photo '+n);
+                dot.onclick=()=>showShot(n);
+                return dot;
+            }));
+            showShot(loadedShots.has(currentShot)?currentShot:order[0]);
+        }
+        shootPrev.onclick=()=>stepShot(-1);
+        shootNext.onclick=()=>stepShot(1);
+        frame.ontouchstart=e=>{touchStart=e.touches.length===1?e.touches[0]:null};
+        frame.ontouchcancel=()=>{touchStart=null};
+        frame.ontouchend=e=>{
+            if(!touchStart)return;
+            const end=e.changedTouches[0], dx=end.clientX-touchStart.clientX, dy=end.clientY-touchStart.clientY;
+            touchStart=null;
+            if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy))stepShot(dx<0?1:-1);
+        };
         function setPreShoot(config){
             const limit=config && config.mode==='SHOW' && Number.isInteger(config.count) &&
                 config.count>0 && config.count<=100 ? config.count : 0;
             if(limit!==shootLimit){
                 shootLimit=limit;shootGeneration++;shootRunning=false;
-                for(const [n,btn] of loadedShots) if(n>limit){btn.remove();loadedShots.delete(n);}
-                shootGrid.hidden=!loadedShots.size;
-                shootSoon.hidden=!!loadedShots.size;
+                for(const n of loadedShots.keys())if(n>limit)loadedShots.delete(n);
+                refreshShots();
             }
             if(!limit || shootRunning || loadedShots.size===limit)return;
             shootRunning=true;
@@ -948,12 +999,10 @@
                         img.src='preshoot'+n+'.jpg';
                     });
                     if(!ok || batch!==shootGeneration)continue;
-                    img.dataset.index=n;
-                    const after=Array.from(shootGrid.children).find(b=>Number(b.dataset.index)>n);
-                    shootGrid.insertBefore(img,after||null);
+                    img.className='slider-fade';
+                    img.draggable=false;
                     loadedShots.set(n,img);
-                    shootSoon.hidden=true;
-                    shootGrid.hidden=false;
+                    refreshShots();
                 }
             }
             Promise.all([worker(),worker(),worker()]).finally(()=>{
@@ -1030,8 +1079,8 @@
 
         let slideIndex = 1, slideTimer;
         function showSlides(n) {
-            const slides = document.getElementsByClassName("slide");
-            const dots = document.getElementsByClassName("dot");
+            const slides = document.querySelectorAll("#gallery .slide");
+            const dots = document.querySelectorAll("#gallery .dot");
             if (n > slides.length) slideIndex = 1; 
             if (n < 1) slideIndex = slides.length;
             for (let i = 0; i < slides.length; i++) slides[i].style.display = "none"; 
@@ -1058,7 +1107,7 @@
   const trigger=byId('open-card'), dialog=byId('card-viewer'), stage=byId('card-stage');
   const photo=byId('card-large');
   const points=new Map();
-  let scale=1,x=0,y=0,oldOverflow='',lastTap=null,down=null;
+  let scale=1,x=0,y=0,oldOverflow='',lastTap=null,down=null,swipe=null;
   const clamp=(n,limit)=>Math.min(limit,Math.max(-limit,n));
   function paint(){
     const fit=Math.min(stage.clientWidth/(photo.naturalWidth||1),stage.clientHeight/(photo.naturalHeight||1));
@@ -1096,7 +1145,7 @@
   photo.onload=paint;
   dialog.onclose=()=>{
     document.body.style.overflowY=oldOverflow;
-    points.clear();down=lastTap=null;
+    points.clear();down=lastTap=swipe=null;
     if(!byId('thank-you').hidden)trigger.focus({preventScroll:true});
   };
   new MutationObserver(()=>{
@@ -1108,6 +1157,7 @@
     stage.setPointerCapture(e.pointerId);
     const p=local(e);points.set(e.pointerId,p);
     down=points.size===1?p:null;
+    swipe=scale===1?down:null;
     if(!down)lastTap=null;
   };
   stage.onpointermove=e=>{
@@ -1119,6 +1169,14 @@
   };
   stage.onpointerup=e=>{
     if(!points.delete(e.pointerId))return;
+    if(swipe && scale===1){
+      const end=local(e),dy=end.y-swipe.y,dx=end.x-swipe.x;
+      swipe=null;
+      if(dy>Math.min(90,stage.clientHeight*.16) && dy>1.4*Math.abs(dx)){
+        dialog.close();
+        return;
+      }
+    }
     if(down){
       const p=local(e),t=Date.now();
       if(e.pointerType==='mouse'||(lastTap && t-lastTap.t<340 && Math.hypot(p.x-lastTap.x,p.y-lastTap.y)<35)){
@@ -1127,7 +1185,7 @@
     }
     down=null;
   };
-  stage.onpointercancel=stage.onlostpointercapture=e=>{if(points.delete(e.pointerId))down=null};
+  stage.onpointercancel=stage.onlostpointercapture=e=>{if(points.delete(e.pointerId))down=swipe=null};
   stage.addEventListener('wheel',e=>{
     e.preventDefault();const p=local(e);zoom(scale*Math.exp(-e.deltaY*.002),p.x,p.y);
   },{passive:false});
