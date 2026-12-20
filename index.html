@@ -657,7 +657,8 @@
             <input type="text" id="wish-name" placeholder="Your Name" class="wish-input">
             <label class="wish-label">Wishes and Message:</label>
             <textarea id="wish-text" placeholder="Type your beautiful message here..." rows="4" class="wish-input"></textarea>
-            <button onclick="submitWish()" class="btn btn-accept" style="max-width:none; margin-top:10px;">Send Wish</button>
+            <button id="sendWish" onclick="submitWish()" class="btn btn-accept" style="max-width:none; margin-top:10px;">Send Wish</button>
+            <p id="wishNote" role="status" style="line-height:1.55"></p>
         </div>
     </section>
 
@@ -745,8 +746,8 @@
     <section class="section-padding bg-cream" id="contact" aria-labelledby="inquiries-title">
         <h2 id="inquiries-title">Inquiries</h2>
         <div class="call-list">
-            <div>Mr. Piumantha<br><a href="tel:+94719428171" aria-label="Call Mr. Piumantha at +94 71 942 8171">+94 71 942 8171</a></div>
-            <div>Mrs. Bhagya<br><a href="tel:+94767278171" aria-label="Call Mrs. Bhagya at +94 76 727 8171">+94 76 727 8171</a></div>
+            <div>Piumantha<br><a href="tel:+94719428171" aria-label="Call Piumantha at +94 71 942 8171">+94 71 942 8171</a></div>
+            <div>Bhagya<br><a href="tel:+94767278171" aria-label="Call Bhagya at +94 76 727 8171">+94 76 727 8171</a></div>
         </div>
     </section>
 
@@ -831,10 +832,38 @@
             document.getElementById('wish-name').value = guestName; 
         }
 
-        function sendDataToSheetsAndWhatsApp(formData, whatsappMessage) {
-            fetch(SCRIPT_URL, { method: 'POST', body: formData, mode: 'no-cors' })
-                .catch(err => console.error('Error recording data', err));
-            window.open(`https://wa.me/${PHONE_NUMBER}?text=${encodeURIComponent(whatsappMessage)}`, '_blank');
+        async function sendToSheet(formData,message,note,controls,success){
+            if(note.dataset.busy)return false;
+            note.dataset.busy='1';
+            controls.forEach(el=>el.disabled=true);
+            note.textContent='Saving…';
+            const controller=new AbortController();
+            const timer=setTimeout(()=>controller.abort(),40000);
+            let saved=false;
+            try {
+                const response=await fetch(SCRIPT_URL,{
+                    method:'POST',body:new URLSearchParams(formData),
+                    credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal
+                });
+                const result=(await response.text()).trim();
+                if(!response.ok || result!=='Success')throw Error('No confirmation');
+                saved=true;
+                note.textContent=success+' ';
+            } catch(error) {
+                note.textContent='We couldn’t confirm your submission. Please contact us on WhatsApp. ';
+            } finally {
+                clearTimeout(timer);
+                controls.forEach(el=>el.disabled=false);
+                delete note.dataset.busy;
+            }
+            const link=document.createElement('a');
+            link.href='https://wa.me/'+PHONE_NUMBER+'?text='+encodeURIComponent(message);
+            link.target='_blank';
+            link.rel='noopener noreferrer';
+            link.style.color='#704963';
+            link.textContent=saved?'Also send on WhatsApp':'Send on WhatsApp';
+            note.append(link);
+            return saved;
         }
 
         const field = id => document.getElementById(id);
@@ -869,26 +898,20 @@
             const data=new FormData();
             for(const [key,value] of Object.entries({name,status,adults:a,children:c,inviteId})) data.append(key,value);
             const msg='Hi Bhagya & Piumantha!\n'+name+(yes?' will attend.\nAdults: '+a+'\nChildren: '+c+'\nTotal: '+(a+c):' cannot attend. Wishing you a beautiful wedding day!');
-            field('accept').disabled=field('decline').disabled=true;
-            note.textContent='Please tap Send in WhatsApp to confirm your reply. This page cannot verify delivery to the guest list.';
-            sendDataToSheetsAndWhatsApp(data,msg);
-            setTimeout(()=>{field('accept').disabled=field('decline').disabled=false},2500);
+            return sendToSheet(data,msg,note,['accept','decline','replyName','adultCount','childCount'].map(field),
+                'Thank you! Your RSVP has been saved.');
         }
 
-        function submitWish() {
-            const wName = document.getElementById('wish-name').value;
-            const wText = document.getElementById('wish-text').value;
-            if (!wName || !wText) { alert("Please enter your name and message."); return; }
-
-            const formData = new FormData();
-            formData.append('name', wName);
-            formData.append('wish', wText); 
-            
-            const message = `Hi Bhagya & Piumantha! ✨\n\nSending you love and wishes!\n\n"${wText}"\n\n- ${wName}`;
-            
-            sendDataToSheetsAndWhatsApp(formData, message);
-            document.getElementById('wish-text').value = ''; 
-            alert('Please tap Send in WhatsApp to share your wish.');
+        async function submitWish() {
+            const name=field('wish-name').value.trim(), text=field('wish-text').value.trim();
+            const note=field('wishNote');
+            if(!name || !text){note.textContent='Please enter your name and message.';return;}
+            const data=new FormData();
+            data.append('name',name);
+            data.append('wish',text);
+            const message='Hi Bhagya & Piumantha! ✨\n\nSending you love and wishes!\n\n"'+text+'"\n\n- '+name;
+            if(await sendToSheet(data,message,note,['sendWish','wish-name','wish-text'].map(field),
+                'Thank you! Your wish has been saved.'))field('wish-text').value='';
         }
 
         // Website Settings order: RSVP, Wishes & Messages, Thank You, Countdown.
