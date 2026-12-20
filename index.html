@@ -896,15 +896,25 @@
             if(!yes && !confirm('Decline the invitation for '+name+'?')) return;
             const data=new FormData();
             for(const [key,value] of Object.entries({name,status,adults:a,children:c,inviteId})) data.append(key,value);
+            const total=a+c;
+            const group=[
+                a && (a+' '+(a===1?'adult':'adults')),
+                c && (c+' '+(c===1?'child':'children'))
+            ].filter(Boolean).join(' and ');
+            const countLine=total===1
+                ? 'I’ll be attending on my own ('+group+').'
+                : 'There will be '+total+' of us attending ('+group+').';
             const msg=[
                 'Hi Bhagya & Piumantha,',
                 '',
                 yes
-                    ? 'We are delighted to confirm our attendance and look forward to sharing this beautiful and memorable moment in your lives. 🤍'
+                    ? (total===1?'I am delighted to confirm my':'We are delighted to confirm our')+
+                      ' attendance and look forward to sharing this beautiful and memorable moment in your lives. 🤍'
                     : 'Thank you for your lovely invitation. Unfortunately, we are unable to attend your special day. Our heartfelt wishes are with you both as you begin this beautiful journey together. 🤍',
                 '',
-                '*Guest Name:* '+name,
-                ...(yes ? ['*Adults:* '+a,'*Children:* '+c,'*Total Guests:* '+(a+c)] : ['*RSVP:* Unable to Attend'])
+                ...(yes ? ['*'+countLine+'*',''] : []),
+                'Warm regards,',
+                name
             ].join('\n');
             return sendToSheet(data,note,['accept','decline','replyName','adultCount','childCount'].map(field),
                 'Thank you! Your RSVP has been saved.',msg);
