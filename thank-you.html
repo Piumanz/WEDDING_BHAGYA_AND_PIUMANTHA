@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bhagya &amp; Piumantha | Thank You &amp; Wishes</title>
+    <meta name="robots" content="noindex">
+    <style>
+        /* --- 1. FONTS & VARIABLES --- */
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500;700&display=swap');
+
+        :root {
+            --gold: #C5A880;
+            --dark: #2C2C2C;
+            --light: #FBFBFB;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            overflow-x: hidden;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            width: 100%; height: 100%;
+        }
+
+        h1, h2, h3, .serif {
+            font-family: 'Playfair Display', serif;
+            font-weight: 400;
+        }
+        .btn {
+            display: inline-block; padding: 12px 30px;
+            background-color: var(--dark); color: white;
+            text-decoration: none; text-transform: uppercase;
+            letter-spacing: 1px; font-size: 0.9rem;
+            transition: background 0.3s; cursor: pointer;
+            border: none; border-radius: 4px;
+        }
+        .btn:hover { background-color: var(--gold); }
+        .section-padding { padding: 80px 20px; text-align: center; }
+        .section-title { font-size: clamp(2.5rem, 8vw, 3.5rem); margin-bottom: 20px; color: var(--gold); }
+        .section-text { font-size: 1.1rem; color: var(--dark); max-width: 600px; margin: 0 auto 30px auto; }
+        .btn-accept { background-color: var(--dark); color: white; border: 1px solid var(--dark); width: 100%; max-width: 250px; }
+        .wishes-form { max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; gap: 15px; text-align: left; }
+        .wish-label { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: -5px; }
+        .wish-input { width: 100%; padding: 15px; font-family: 'Outfit', sans-serif; font-size: 1rem; border: 1px solid var(--gold); border-radius: 5px; box-sizing: border-box; }
+        .wish-input:focus { outline: none; border-width: 2px; }
+        section {
+            --mauve: #8C6F80; --lavender: #AC94A6; --sage: #98A08A;
+            --brass: #C9A054; --ivory: #FDFBF7;
+            --gold: #704963; --dark: #49374A; color: var(--dark);
+        }
+        .bg-white { background-color: var(--ivory); }
+        .bg-cream {background-color:#F7F3E9}
+        .btn { background-color: var(--gold); border-color: var(--gold); color: var(--ivory); }
+        .btn:hover { background-color: #52344F; color: var(--ivory); }
+        .wish-input { background-color: var(--ivory); color: var(--dark); border-color: var(--mauve); }
+        .wish-input:focus { border-color: var(--gold); }
+#wedding-signature {display:flex;justify-content:center;align-items:center;gap:.38em;padding:20px 12px;background:#FDFBF7;color:#563653;font:400 clamp(1.2rem,5.6vw,1.8rem)/1.4 'Playfair Display',Georgia,serif}
+#wedding-signature svg {width:.91em;height:.91em;flex:none}
+#open-card {display:block;width:100%;max-width:600px;margin:auto;border:0;padding:0;background:transparent;color:var(--gold);cursor:zoom-in;font:500 .94rem 'Outfit',sans-serif}
+#open-card span {display:inline-block;margin-top:15px;text-decoration:underline;text-underline-offset:4px}
+#card-viewer {position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;box-sizing:border-box;padding:0;border:none;margin:0;background:#241c24;color:#fdfbf7;overflow:hidden;overscroll-behavior:none}
+#card-viewer[open] {display:grid;grid-template-rows:auto minmax(0,1fr)}
+#card-viewer::backdrop {background:#241c24}
+#card-viewer header {display:flex;align-items:center;justify-content:space-between;padding:calc(6px + env(safe-area-inset-top)) 14px 6px;font:1.2rem 'Playfair Display',serif}
+#card-viewer button {border:1px solid #ac94a6;min-width:44px;height:44px;border-radius:24px;background:#fdfbf7;color:#563653;font:24px Arial;cursor:pointer;touch-action:manipulation}
+#card-stage {position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#card-large {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#card-save {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 15px;margin:0 10px 0 auto;background:#fdfbf7;color:#563653;border-radius:24px;font:500 .95rem 'Outfit',sans-serif;text-decoration:none}
+#card-save:focus-visible {outline:2px solid #fdfbf7;outline-offset:3px}
+@media(max-width:350px){#card-viewer header {font-size:1rem;padding-inline:8px} #card-save {padding-inline:10px;margin-right:6px}}
+</style>
+</head>
+<body>
+    <main>
+    <section class="section-padding bg-white" id="thank-you">
+        <h1 class="section-title">Thank You</h1>
+        <p class="section-text">From the bottom of our hearts, thank you for making our special day unforgettable.</p>
+        <button type="button" id="open-card" aria-haspopup="dialog" aria-label="Enlarge thank you card">
+            <img src="thankyou-card.jpg" alt="Thank You Card" style="width: 100%; height: auto; display: block; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+            <span>Tap to enlarge</span>
+        </button>
+    </section>
+    <section class="section-padding bg-cream" id="wishes">
+        <h2 class="section-title">Wishes & Messages</h2>
+        <p class="section-text">Leave a little sparkle! Send us your blessings and advice for our new chapter.</p>
+        <div class="wishes-form">
+            <label class="wish-label" for="wish-name">From:</label>
+            <input type="text" id="wish-name" placeholder="Your Name" class="wish-input">
+            <label class="wish-label" for="wish-text">Wishes and Message:</label>
+            <textarea id="wish-text" placeholder="Type your beautiful message here..." rows="4" class="wish-input"></textarea>
+            <button id="sendWish" onclick="submitWish()" class="btn btn-accept" style="max-width:none; margin-top:10px;">Send Wish</button>
+            <p id="wishNote" role="status" style="line-height:1.55"></p>
+        </div>
+    </section>
+    </main>
+    <footer id="wedding-signature">
+        Bhagya
+        <svg viewBox="0 0 24 24" role="img" aria-label="love" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round">
+            <path d="M12 21C9 18.4 2 13.4 2 7.9C2 2.5 8.7 1 12 6C15.3 1 22 2.5 22 7.9C22 13.4 15 18.4 12 21Z"/>
+        </svg>
+        Piumantha
+    </footer>
+
+    <!-- --- JAVASCRIPT --- -->
+    <script>
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzxrThds-FXoVX5bXybD7NFkhIvuSkBC5aTmHARExp7ou4pIDWVBg9rsKyJOTBybSrDfA/exec';
+        const PHONE_NUMBER = '94719428171';
+        async function sendToSheet(formData,note,controls,success,draft){
+            if(note.dataset.busy)return false;
+            note.dataset.busy='1';
+            controls.forEach(el=>el.disabled=true);
+            note.textContent='Saving…';
+            const controller=new AbortController();
+            const timer=setTimeout(()=>controller.abort(),40000);
+            let saved=false;
+            try {
+                const request=fetch(SCRIPT_URL,{
+                    method:'POST',body:new URLSearchParams(formData),keepalive:true,
+                    credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal
+                });
+                // Start the sheet request first, then open the draft during the guest's tap.
+                if(draft)openWhatsApp(draft);
+                const response=await request;
+                const result=(await response.text()).trim();
+                if(!response.ok || result!=='Success')throw Error('No confirmation');
+                saved=true;
+                note.textContent=success+' ';
+            } catch(error) {
+                note.textContent='We couldn’t confirm your submission. Please contact us on WhatsApp. ';
+            } finally {
+                clearTimeout(timer);
+                controls.forEach(el=>el.disabled=false);
+                delete note.dataset.busy;
+            }
+            return saved;
+        }
+        function openWhatsApp(message){
+            try {window.open('https://wa.me/'+PHONE_NUMBER+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');}
+            catch(error){console.warn('WhatsApp could not open.');}
+        }
+        const field = id => document.getElementById(id);
+        const guestName=new URLSearchParams(location.search).get('guest')?.trim();
+        if(guestName && guestName!=='Guest')field('wish-name').value=guestName;
+
+        async function submitWish() {
+            const name=field('wish-name').value.trim(), text=field('wish-text').value.trim();
+            const note=field('wishNote');
+            if(!name || !text){note.textContent='Please enter your name and message.';return;}
+            const data=new FormData();
+            data.append('name',name);
+            data.append('wish',text);
+            const message='Hi Bhagya & Piumantha! ✨\n\nSending you love and wishes!\n\n"'+text+'"\n\n- '+name;
+            if(await sendToSheet(data,note,['sendWish','wish-name','wish-text'].map(field),
+                'Thank you! Your wish has been saved.',message)){
+                field('wish-text').value='';
+            }
+        }
+    </script>
+    <dialog id="card-viewer" aria-labelledby="card-heading">
+        <header><span id="card-heading">Thank You</span>
+            <a id="card-save" href="thankyou-card.jpg" download="Bhagya-and-Piumantha-Thank-You.jpg" aria-label="Save thank you card photo">Save photo</a>
+            <button id="card-close" aria-label="Close" autofocus>×</button></header>
+        <div id="card-stage"><img id="card-large" alt="Bhagya and Piumantha’s thank you card" draggable="false"></div>
+    </dialog>
+    <script>
+(() => {
+  const byId = id => document.getElementById(id);
+  const trigger=byId('open-card'), dialog=byId('card-viewer'), stage=byId('card-stage');
+  const photo=byId('card-large');
+  const points=new Map();
+  let scale=1,x=0,y=0,oldOverflow='',lastTap=null,down=null,swipe=null;
+  const clamp=(n,limit)=>Math.min(limit,Math.max(-limit,n));
+  function paint(){
+    const fit=Math.min(stage.clientWidth/(photo.naturalWidth||1),stage.clientHeight/(photo.naturalHeight||1));
+    x=clamp(x,Math.max(0,(photo.naturalWidth*fit*scale-stage.clientWidth)/2));
+    y=clamp(y,Math.max(0,(photo.naturalHeight*fit*scale-stage.clientHeight)/2));
+    photo.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';
+    stage.style.cursor=scale>1?'grab':'zoom-in';
+  }
+  function zoom(next,px=0,py=0,dx=0,dy=0){
+    const value=Math.max(1,Math.min(5,next));
+    x=px+(x-px)*value/scale+dx;
+    y=py+(y-py)*value/scale+dy;
+    scale=value;paint();
+  }
+  function local(e){
+    const r=stage.getBoundingClientRect();
+    return {x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2};
+  }
+  function gesture(){
+    const [a,b]=points.values();
+    if(!b)return {...a,d:1};
+    return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
+  }
+  trigger.onclick=()=>{
+    if(dialog.open || byId('thank-you').hidden)return;
+    const source=trigger.querySelector('img');
+    byId('card-save').href=source.currentSrc||source.src;
+    photo.alt=source.alt;
+    if(!dialog.showModal){window.open(source.src,'_blank','noopener');return}
+    oldOverflow=document.body.style.overflowY;
+    document.body.style.overflowY='hidden';
+    photo.src=source.currentSrc||source.src;
+    dialog.showModal();zoom(1);
+  };
+  photo.onload=paint;
+  dialog.onclose=()=>{
+    document.body.style.overflowY=oldOverflow;
+    points.clear();down=lastTap=swipe=null;
+    if(!byId('thank-you').hidden)trigger.focus({preventScroll:true});
+  };
+  new MutationObserver(()=>{
+    if(dialog.open && byId('thank-you').hidden)dialog.close();
+  }).observe(byId('thank-you'),{attributes:true,attributeFilter:['hidden']});
+  byId('card-close').onclick=()=>dialog.close();
+  stage.onpointerdown=e=>{
+    if(e.button!==0 || points.size>=2)return;
+    stage.setPointerCapture(e.pointerId);
+    const p=local(e);points.set(e.pointerId,p);
+    down=points.size===1?p:null;
+    swipe=scale===1?down:null;
+    if(!down)lastTap=null;
+  };
+  stage.onpointermove=e=>{
+    if(!points.has(e.pointerId))return;
+    const a=gesture(),p=local(e);points.set(e.pointerId,p);
+    if(down && Math.hypot(p.x-down.x,p.y-down.y)>6)down=null;
+    const b=gesture();
+    zoom(scale*b.d/a.d,a.x,a.y,b.x-a.x,b.y-a.y);
+  };
+  stage.onpointerup=e=>{
+    if(!points.delete(e.pointerId))return;
+    if(swipe && scale===1){
+      const end=local(e),dy=end.y-swipe.y,dx=end.x-swipe.x;
+      swipe=null;
+      if(dy>Math.min(90,stage.clientHeight*.16) && dy>1.4*Math.abs(dx)){
+        dialog.close();
+        return;
+      }
+    }
+    if(down){
+      const p=local(e),t=Date.now();
+      if(e.pointerType==='mouse'||(lastTap && t-lastTap.t<340 && Math.hypot(p.x-lastTap.x,p.y-lastTap.y)<35)){
+        zoom(scale>1?1:2.5,p.x,p.y);lastTap=null;
+      }else lastTap={...p,t};
+    }
+    down=null;
+  };
+  stage.onpointercancel=stage.onlostpointercapture=e=>{if(points.delete(e.pointerId))down=swipe=null};
+  stage.addEventListener('wheel',e=>{
+    e.preventDefault();const p=local(e);zoom(scale*Math.exp(-e.deltaY*.002),p.x,p.y);
+  },{passive:false});
+  dialog.onkeydown=e=>{
+    switch(e.key){
+      case '+': case '=': zoom(scale+.5);break;
+      case '-':zoom(scale-.5);break;
+      case '0':zoom(1);break;
+      case 'ArrowLeft':x+=48;break;
+      case 'ArrowRight':x-=48;break;
+      case 'ArrowUp':y+=48;break;
+      case 'ArrowDown':y-=48;break;
+      default:return;
+    }
+    e.preventDefault();paint();
+  };
+  window.addEventListener('resize',()=>{if(dialog.open)paint()});
+})();
+    </script>
+</body>
+</html>
