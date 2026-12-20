@@ -860,10 +860,11 @@
             alert('Please tap Send in WhatsApp to share your wish.');
         }
 
-        // Website Settings order: RSVP, Wishes & Messages, Thank You.
-        const visibilityIds = ['rsvp-container','wishes','thank-you'];
+        // Website Settings order: RSVP, Wishes & Messages, Thank You, Countdown.
+        const visibilityIds = ['rsvp-container','wishes','thank-you','countdown'];
         const defaultSchedule = [
             {mode:'AUTO',at:Date.parse('2027-07-28T23:59:00+05:30')},
+            {mode:'AUTO',at:WEDDING_DATE},
             {mode:'AUTO',at:WEDDING_DATE},
             {mode:'AUTO',at:WEDDING_DATE}
         ];
@@ -872,15 +873,15 @@
         let lastLayout = '';
         function renderVisibility(now=Date.now()) {
             const visible = schedule.map(({mode,at},i) =>
-                mode==='SHOW' || (mode==='AUTO' && (i===0 ? now<at : now>=at)));
-            const before = now<WEDDING_DATE;
-            const layout = [before,...visible].join(',');
+                mode==='SHOW' || (mode==='AUTO' && ((i===0 || i===3) ? now<at : now>=at)));
+            updateCountdown(now);
+            const layout = visible.join(',');
             if(layout===lastLayout) return;
             lastLayout=layout;
-            document.getElementById('countdown').hidden=!before;
             visibilityIds.forEach((id,i)=>{
                 document.getElementById(id).hidden=!visible[i];
-                document.querySelector('#navbar a[href="#'+id+'"]').hidden=!visible[i];
+                const link=document.querySelector('#navbar a[href="#'+id+'"]');
+                if(link) link.hidden=!visible[i];
             });
             // Details is ivory. Start with cream, counting only visible sections.
             let cream=true;
@@ -898,7 +899,7 @@
         function reportState(message) {
             if(!checking) return;
             statusBox.hidden=false;
-            statusBox.textContent=message+' · '+schedule.map((s,i)=>['RSVP','Wishes','Thank You'][i]+' '+s.mode).join(' · ');
+            statusBox.textContent=message+' · '+schedule.map((s,i)=>['RSVP','Wishes','Thank You','Countdown'][i]+' '+s.mode).join(' · ');
         }
         let fetchingSettings=false;
         async function syncVisibility() {
@@ -912,7 +913,7 @@
                 });
                 if(!response.ok) throw Error('Settings request failed');
                 const data=await response.json();
-                if(![1,2].includes(data.version) || !Array.isArray(data.settings) || data.settings.length!==3 ||
+                if(![1,2,3].includes(data.version) || !Array.isArray(data.settings) || data.settings.length!==(data.version===3?4:3) ||
                    !data.settings.every(s=>s && ['AUTO','SHOW','HIDE'].includes(s.mode) &&
                      Number.isSafeInteger(s.at) && Math.abs(s.at)<8640000000000000)) throw Error('Invalid schedule');
                 schedule=data.settings;
@@ -923,7 +924,8 @@
                         schedule=schedule.map((item,i)=>({mode:item.mode,at:defaultSchedule[i].at}));
                     }
                 }
-                reportState('Google Sheets connected');
+                if(data.version<3) schedule.push(defaultSchedule[3]);
+                reportState(data.version===3?'Google Sheets connected':'Update WebsiteSettings deployment for Countdown');
             } catch(err) {
                 reportState(schedule===defaultSchedule ? 'Using built-in schedule' : 'Using last loaded settings');
             } finally {
@@ -945,20 +947,14 @@
         document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderVisibility();syncVisibility();}});
         window.addEventListener('online',syncVisibility);
 
-        function updateCountdown() {
-            const remaining = Math.ceil((WEDDING_DATE - Date.now()) / 1000);
-            if (remaining <= 0) {
-                renderVisibility();
-                return;
-            }
+        function updateCountdown(now) {
+            const remaining = Math.max(0,Math.ceil((schedule[3].at-now)/1000));
             const values = [Math.floor(remaining/86400), Math.floor(remaining/3600)%24,
                             Math.floor(remaining/60)%60, remaining%60];
             ['days','hours','minutes','seconds'].forEach((key,i) => {
                 document.getElementById(key).textContent = String(values[i]).padStart(2,'0');
             });
-            setTimeout(updateCountdown, 1000);
         }
-        updateCountdown();
 
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('show'); });
