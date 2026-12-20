@@ -443,10 +443,10 @@
 #wedding-signature svg {width:.91em;height:.91em;flex:none}
 #contact {padding:40px 20px 36px; border-top:none;text-align:center}
 #contact h2 {font-size:2rem;color:var(--gold);margin:0 0 24px}
-#contact .call-list {display:flex;justify-content:center;flex-wrap:wrap;gap:16px 42px;font-size:1.1rem}
-#contact a {display:inline-flex;align-items:center;min-height:46px;padding:0 10px;color:var(--gold);font-weight:500;text-underline-offset:5px;white-space:nowrap}
+#contact .call-list {display:flex;flex-direction:column;align-items:center;font-size:min(4.7vw,1.1rem)}
+#contact a {display:inline-flex;align-items:center;min-height:46px;padding:0;color:var(--gold);font-weight:500;text-underline-offset:5px;white-space:nowrap}
 #contact a:focus-visible {outline:2px solid currentColor}
-@media(max-width:520px){#contact .call-list {flex-direction:column}}
+#contact .call-list > div {display:grid;grid-template-columns:5.6em auto auto;align-items:center;column-gap:.5em;text-align:right;white-space:nowrap}
 </style>
 <style>
 /* Invitation opening: ivory title and inset gold border */
@@ -746,8 +746,8 @@
     <section class="section-padding bg-cream" id="contact" aria-labelledby="inquiries-title">
         <h2 id="inquiries-title">Inquiries</h2>
         <div class="call-list">
-            <div>Piumantha<br><a href="tel:+94719428171" aria-label="Call Piumantha at +94 71 942 8171">+94 71 942 8171</a></div>
-            <div>Bhagya<br><a href="tel:+94767278171" aria-label="Call Bhagya at +94 76 727 8171">+94 76 727 8171</a></div>
+            <div><span>Piumantha</span><span aria-hidden="true">-</span><a href="tel:+94719428171" aria-label="Call Piumantha at +94 71 942 8171">+94 71 942 8171</a></div>
+            <div><span>Bhagya</span><span aria-hidden="true">-</span><a href="tel:+94767278171" aria-label="Call Bhagya at +94 76 727 8171">+94 76 727 8171</a></div>
         </div>
     </section>
 
@@ -832,7 +832,7 @@
             document.getElementById('wish-name').value = guestName; 
         }
 
-        async function sendToSheet(formData,message,note,controls,success){
+        async function sendToSheet(formData,note,controls,success,draft){
             if(note.dataset.busy)return false;
             note.dataset.busy='1';
             controls.forEach(el=>el.disabled=true);
@@ -841,10 +841,13 @@
             const timer=setTimeout(()=>controller.abort(),40000);
             let saved=false;
             try {
-                const response=await fetch(SCRIPT_URL,{
-                    method:'POST',body:new URLSearchParams(formData),
+                const request=fetch(SCRIPT_URL,{
+                    method:'POST',body:new URLSearchParams(formData),keepalive:true,
                     credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal
                 });
+                // Start the sheet request first, then open the draft during the guest's tap.
+                if(draft)openWhatsApp(draft);
+                const response=await request;
                 const result=(await response.text()).trim();
                 if(!response.ok || result!=='Success')throw Error('No confirmation');
                 saved=true;
@@ -856,16 +859,12 @@
                 controls.forEach(el=>el.disabled=false);
                 delete note.dataset.busy;
             }
-            const link=document.createElement('a');
-            link.href='https://wa.me/'+PHONE_NUMBER+'?text='+encodeURIComponent(message);
-            link.target='_blank';
-            link.rel='noopener noreferrer';
-            link.style.color='#704963';
-            link.textContent=saved?'Also send on WhatsApp':'Send on WhatsApp';
-            note.append(link);
             return saved;
         }
-
+        function openWhatsApp(message){
+            try {window.open('https://wa.me/'+PHONE_NUMBER+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');}
+            catch(error){console.warn('WhatsApp could not open.');}
+        }
         const field = id => document.getElementById(id);
         const inviteId = new URLSearchParams(location.search).get('id') || '';
         if(guestName !== 'Guest') field('replyName').value=guestName;
@@ -898,8 +897,8 @@
             const data=new FormData();
             for(const [key,value] of Object.entries({name,status,adults:a,children:c,inviteId})) data.append(key,value);
             const msg='Hi Bhagya & Piumantha!\n'+name+(yes?' will attend.\nAdults: '+a+'\nChildren: '+c+'\nTotal: '+(a+c):' cannot attend. Wishing you a beautiful wedding day!');
-            return sendToSheet(data,msg,note,['accept','decline','replyName','adultCount','childCount'].map(field),
-                'Thank you! Your RSVP has been saved.');
+            return sendToSheet(data,note,['accept','decline','replyName','adultCount','childCount'].map(field),
+                'Thank you! Your RSVP has been saved.',yes?msg:null);
         }
 
         async function submitWish() {
@@ -910,8 +909,10 @@
             data.append('name',name);
             data.append('wish',text);
             const message='Hi Bhagya & Piumantha! ✨\n\nSending you love and wishes!\n\n"'+text+'"\n\n- '+name;
-            if(await sendToSheet(data,message,note,['sendWish','wish-name','wish-text'].map(field),
-                'Thank you! Your wish has been saved.'))field('wish-text').value='';
+            if(await sendToSheet(data,note,['sendWish','wish-name','wish-text'].map(field),
+                'Thank you! Your wish has been saved.',message)){
+                field('wish-text').value='';
+            }
         }
 
         // Website Settings order: RSVP, Wishes & Messages, Thank You, Countdown.
@@ -1044,13 +1045,17 @@
             if(fetchingSettings || document.hidden) return;
             fetchingSettings=true;
             const controller=new AbortController();
-            const abortTimer=setTimeout(()=>controller.abort(),10000);
+            const abortTimer=setTimeout(()=>controller.abort(),35000);
             try {
                 const response=await fetch(SCRIPT_URL+'?view=visibility&t='+Date.now(),{
                     cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal
                 });
                 if(!response.ok) throw Error('Settings request failed');
-                const data=await response.json();
+                const raw=await response.text();
+                if(/doGet/.test(raw) && !raw.trim().startsWith('{'))throw Error('Missing doGet in web app');
+                if(!raw.trim().startsWith('{'))throw Error('Check web app access and deployment');
+                const data=JSON.parse(raw);
+                if(data.error)throw Error('Run checkWeddingSettings in Apps Script');
                 if(![1,2,3].includes(data.version) || !Array.isArray(data.settings) || data.settings.length!==(data.version===3?4:3) ||
                    !data.settings.every(s=>s && ['AUTO','SHOW','HIDE'].includes(s.mode) &&
                      Number.isSafeInteger(s.at) && Math.abs(s.at)<8640000000000000)) throw Error('Invalid schedule');
@@ -1064,9 +1069,9 @@
                 }
                 if(data.version<3) schedule.push(defaultSchedule[3]);
                 setPreShoot(data.photos);
-                reportState(!data.photos?'Update WebsiteSettings deployment for photos':data.version===3?'Google Sheets connected · Pre-Shoot '+data.photos.mode+' ('+data.photos.count+')':'Update WebsiteSettings deployment for Countdown');
+                reportState(data.warnings?.length?'Check Website Settings cells '+data.warnings.join(', '):!data.photos?'Update WebsiteSettings deployment for photos':data.version===3?'Google Sheets connected · Pre-Shoot '+data.photos.mode+' ('+data.photos.count+')':'Update WebsiteSettings deployment for Countdown');
             } catch(err) {
-                reportState(schedule===defaultSchedule ? 'Using built-in schedule' : 'Using last loaded settings');
+                reportState(err.message+' · '+(schedule===defaultSchedule ? 'Using built-in schedule' : 'Using last loaded settings'));
             } finally {
                 clearTimeout(abortTimer);
                 fetchingSettings=false;
@@ -1082,7 +1087,7 @@
             setTimeout(checkBoundary,1000-now%1000+5);
         }
         checkBoundary();
-        setInterval(syncVisibility,60000);
+        setInterval(syncVisibility,30000);
         document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderVisibility();syncVisibility();}});
         window.addEventListener('online',syncVisibility);
 
