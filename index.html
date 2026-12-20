@@ -504,6 +504,20 @@
 #navbar a[hidden],section[hidden],#settings-check[hidden]{display:none!important}
 #settings-check{position:fixed;left:10px;bottom:10px;max-width:72vw;padding:10px;background:#49374A;color:#fff;font:14px/1.4 sans-serif;z-index:11000;pointer-events:none}
 </style>
+<style>
+#open-card {display:block;width:100%;max-width:600px;margin:auto;border:0;padding:0;background:transparent;color:var(--gold);cursor:zoom-in;font:500 .94rem 'Outfit',sans-serif}
+#open-card span {display:inline-block;margin-top:15px;text-decoration:underline;text-underline-offset:4px}
+#card-viewer {position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;box-sizing:border-box;padding:0;border:none;margin:0;background:#241c24;color:#fdfbf7;overflow:hidden;overscroll-behavior:none}
+#card-viewer[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#card-viewer::backdrop {background:#241c24}
+#card-viewer header,#card-viewer .controls {display:flex;align-items:center;justify-content:space-between;padding:calc(6px + env(safe-area-inset-top)) 14px 6px;font:1.2rem 'Playfair Display',serif}
+#card-viewer .controls {justify-content:center;gap:12px;padding:10px 8px calc(12px + env(safe-area-inset-bottom))}
+#card-viewer button {border:1px solid #ac94a6;min-width:44px;height:44px;border-radius:24px;background:#fdfbf7;color:#563653;font:24px Arial;cursor:pointer;touch-action:manipulation}
+#card-viewer button:disabled {opacity:.45}
+#card-viewer #card-reset {min-width:80px;font:500 16px 'Outfit',sans-serif}
+#card-stage {position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#card-large {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+</style>
 </head>
 <body>
     <aside id="settings-check" hidden role="status"></aside>
@@ -645,9 +659,10 @@
     <section class="section-padding bg-white hidden" id="thank-you" hidden>
         <h2 class="section-title">Thank You</h2>
         <p class="section-text">From the bottom of our hearts, thank you for making our special day unforgettable.</p>
-        <div style="max-width: 600px; margin: 0 auto;">
+        <button type="button" id="open-card" aria-haspopup="dialog" aria-label="Enlarge thank you card">
             <img src="thankyou-card.jpg" alt="Thank You Card" style="width: 100%; height: auto; display: block; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
-        </div>
+            <span>Tap to enlarge</span>
+        </button>
     </section>
 
     <!-- 05. Preshoot Section -->
@@ -978,6 +993,113 @@
         
         showSlides(slideIndex);
         startSlider();
+    </script>
+    <dialog id="card-viewer" aria-labelledby="card-heading">
+        <header><span id="card-heading">Thank You</span><button id="card-close" aria-label="Close" autofocus>×</button></header>
+        <div id="card-stage"><img id="card-large" alt="Bhagya and Piumantha’s thank you card" draggable="false"></div>
+        <div class="controls">
+            <button id="card-minus" aria-label="Zoom out">−</button>
+            <button id="card-reset" aria-label="Reset zoom" title="Reset zoom">100%</button>
+            <button id="card-plus" aria-label="Zoom in">+</button>
+        </div>
+    </dialog>
+    <script>
+(() => {
+  const byId = id => document.getElementById(id);
+  const trigger=byId('open-card'), dialog=byId('card-viewer'), stage=byId('card-stage');
+  const photo=byId('card-large'), source=trigger.querySelector('img');
+  const points=new Map();
+  let scale=1,x=0,y=0,oldOverflow='',lastTap=null,down=null;
+  const clamp=(n,limit)=>Math.min(limit,Math.max(-limit,n));
+  function paint(){
+    const fit=Math.min(stage.clientWidth/(photo.naturalWidth||1),stage.clientHeight/(photo.naturalHeight||1));
+    x=clamp(x,Math.max(0,(photo.naturalWidth*fit*scale-stage.clientWidth)/2));
+    y=clamp(y,Math.max(0,(photo.naturalHeight*fit*scale-stage.clientHeight)/2));
+    photo.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';
+    byId('card-reset').textContent=Math.round(scale*100)+'%';
+    byId('card-minus').disabled=scale<=1;
+    byId('card-plus').disabled=scale>=5;
+    stage.style.cursor=scale>1?'grab':'zoom-in';
+  }
+  function zoom(next,px=0,py=0,dx=0,dy=0){
+    const value=Math.max(1,Math.min(5,next));
+    x=px+(x-px)*value/scale+dx;
+    y=py+(y-py)*value/scale+dy;
+    scale=value;paint();
+  }
+  function local(e){
+    const r=stage.getBoundingClientRect();
+    return {x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2};
+  }
+  function gesture(){
+    const [a,b]=points.values();
+    if(!b)return {...a,d:1};
+    return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
+  }
+  trigger.onclick=()=>{
+    if(byId('thank-you').hidden || dialog.open)return;
+    if(!dialog.showModal){window.open(source.src,'_blank','noopener');return}
+    oldOverflow=document.body.style.overflowY;
+    document.body.style.overflowY='hidden';
+    photo.src=source.currentSrc||source.src;
+    dialog.showModal();zoom(1);
+  };
+  photo.onload=paint;
+  dialog.onclose=()=>{
+    document.body.style.overflowY=oldOverflow;
+    points.clear();down=lastTap=null;
+    if(!byId('thank-you').hidden)trigger.focus({preventScroll:true});
+  };
+  new MutationObserver(()=>{
+    if(dialog.open && byId('thank-you').hidden)dialog.close();
+  }).observe(byId('thank-you'),{attributes:true,attributeFilter:['hidden']});
+  byId('card-close').onclick=()=>dialog.close();
+  byId('card-plus').onclick=()=>zoom(scale+.5);
+  byId('card-minus').onclick=()=>zoom(scale-.5);
+  byId('card-reset').onclick=()=>zoom(1);
+  stage.onpointerdown=e=>{
+    if(e.button!==0 || points.size>=2)return;
+    stage.setPointerCapture(e.pointerId);
+    const p=local(e);points.set(e.pointerId,p);
+    down=points.size===1?p:null;
+    if(!down)lastTap=null;
+  };
+  stage.onpointermove=e=>{
+    if(!points.has(e.pointerId))return;
+    const a=gesture(),p=local(e);points.set(e.pointerId,p);
+    if(down && Math.hypot(p.x-down.x,p.y-down.y)>6)down=null;
+    const b=gesture();
+    zoom(scale*b.d/a.d,a.x,a.y,b.x-a.x,b.y-a.y);
+  };
+  stage.onpointerup=e=>{
+    if(!points.delete(e.pointerId))return;
+    if(down){
+      const p=local(e),t=Date.now();
+      if(e.pointerType==='mouse'||(lastTap && t-lastTap.t<340 && Math.hypot(p.x-lastTap.x,p.y-lastTap.y)<35)){
+        zoom(scale>1?1:2.5,p.x,p.y);lastTap=null;
+      }else lastTap={...p,t};
+    }
+    down=null;
+  };
+  stage.onpointercancel=stage.onlostpointercapture=e=>{if(points.delete(e.pointerId))down=null};
+  stage.addEventListener('wheel',e=>{
+    e.preventDefault();const p=local(e);zoom(scale*Math.exp(-e.deltaY*.002),p.x,p.y);
+  },{passive:false});
+  dialog.onkeydown=e=>{
+    switch(e.key){
+      case '+': case '=': zoom(scale+.5);break;
+      case '-':zoom(scale-.5);break;
+      case '0':zoom(1);break;
+      case 'ArrowLeft':x+=48;break;
+      case 'ArrowRight':x-=48;break;
+      case 'ArrowUp':y+=48;break;
+      case 'ArrowDown':y-=48;break;
+      default:return;
+    }
+    e.preventDefault();paint();
+  };
+  window.addEventListener('resize',()=>{if(dialog.open)paint()});
+})();
     </script>
 </body>
 </html>
