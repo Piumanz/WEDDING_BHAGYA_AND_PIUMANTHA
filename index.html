@@ -439,7 +439,7 @@
 #countdown [hidden] {display:none!important}
 </style>
 <style>
-#wedding-signature {display:flex;justify-content:center;align-items:center;gap:.38em;padding:36px 12px 88px;background:#FDFBF7;color:#563653;font:400 clamp(1.2rem,5.6vw,1.8rem)/1.4 'Playfair Display',Georgia,serif}
+#wedding-signature {display:flex;justify-content:center;align-items:center;gap:.38em;padding:20px 12px;background:#FDFBF7;color:#563653;font:400 clamp(1.2rem,5.6vw,1.8rem)/1.4 'Playfair Display',Georgia,serif}
 #wedding-signature svg {width:.91em;height:.91em;flex:none}
 #contact {padding:40px 20px 36px; border-top:none;text-align:center}
 #contact h2 {font-size:2rem;color:var(--gold);margin:0 0 24px}
@@ -500,8 +500,13 @@
 }
 #enter-btn:focus-visible { outline: 2px solid #563653; outline-offset: 4px; }
 </style>
+<style>
+#navbar a[hidden],section[hidden],#settings-check[hidden]{display:none!important}
+#settings-check{position:fixed;left:10px;bottom:10px;max-width:72vw;padding:10px;background:#49374A;color:#fff;font:14px/1.4 sans-serif;z-index:11000;pointer-events:none}
+</style>
 </head>
 <body>
+    <aside id="settings-check" hidden role="status"></aside>
 
     <!-- BACKGROUND AUDIO PLAYER -->
     <audio id="bg-music" loop>
@@ -519,10 +524,10 @@
     <!-- STICKY NAVIGATION BAR -->
     <nav id="navbar">
         <a href="#details">Details</a>
+        <a hidden href="#wishes">Wishes</a>
+        <a hidden href="#thank-you">Thank You</a>
         <a href="#gallery">Photos</a>
-        <a href="#rsvp-container" id="nav-rsvp">RSVP</a>
-        <a href="#wishes">Wishes</a>
-        <a href="#thank-you">Thank You</a>
+        <a hidden href="#rsvp-container" id="nav-rsvp">RSVP</a>
         <a href="#contact">Inquiries</a>
     </nav>
 
@@ -608,7 +613,7 @@
     </section>
 
     <!-- 04. Countdown -->
-    <section id="countdown" class="section-padding bg-cream" aria-labelledby="countdown-title">
+    <section id="countdown" hidden class="section-padding bg-cream" aria-labelledby="countdown-title">
         <h2 class="section-title hidden" id="countdown-title">Counting Down to Forever</h2>
         <div class="forever-card hidden">
             <p class="moment">Every moment brings us closer to forever...</p>
@@ -619,7 +624,29 @@
                 <div class="time-box"><span id="minutes">00</span><p>Minutes</p></div>
                 <div class="time-box"><span id="seconds">00</span><p>Seconds</p></div>
             </div>
-            <p class="closing" hidden>Thank you for your love and blessings. ♡</p>
+
+        </div>
+    </section>
+
+    <!-- 08. Wishes & Messages Section -->
+    <section class="section-padding bg-cream hidden" id="wishes" hidden>
+        <h2 class="section-title">Wishes & Messages</h2>
+        <p class="section-text">Leave a little sparkle! Send us your blessings and advice for our new chapter.</p>
+        <div class="wishes-form">
+            <label class="wish-label">From:</label>
+            <input type="text" id="wish-name" placeholder="Your Name" class="wish-input">
+            <label class="wish-label">Wishes and Message:</label>
+            <textarea id="wish-text" placeholder="Type your beautiful message here..." rows="4" class="wish-input"></textarea>
+            <button onclick="submitWish()" class="btn btn-accept" style="max-width:none; margin-top:10px;">Send Wish</button>
+        </div>
+    </section>
+
+    <!-- 09. Thank You Card Section -->
+    <section class="section-padding bg-white hidden" id="thank-you" hidden>
+        <h2 class="section-title">Thank You</h2>
+        <p class="section-text">From the bottom of our hearts, thank you for making our special day unforgettable.</p>
+        <div style="max-width: 600px; margin: 0 auto;">
+            <img src="thankyou-card.jpg" alt="Thank You Card" style="width: 100%; height: auto; display: block; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
         </div>
     </section>
 
@@ -662,7 +689,7 @@
     </section>
 
     <!-- 07. RSVP Section -->
-    <section class="section-padding bg-white hidden" id="rsvp-container">
+    <section class="section-padding bg-white hidden" id="rsvp-container" hidden>
         <h2 class="section-title" style="color:var(--dark);">RSVP</h2>
         <p class="section-text">Kindly reply by June 29, 2027</p>
         <div style="max-width:500px;margin:auto;text-align:left">
@@ -681,28 +708,6 @@
             <button id="decline" onclick="submitRSVP('Declined')" class="btn btn-decline">Regretfully Decline</button>
         </div>
         <p id="replyNote" role="status" style="line-height:1.55"></p>
-    </section>
-
-    <!-- 08. Wishes & Messages Section -->
-    <section class="section-padding bg-cream hidden" id="wishes">
-        <h2 class="section-title">Wishes & Messages</h2>
-        <p class="section-text">Leave a little sparkle! Send us your blessings and advice for our new chapter.</p>
-        <div class="wishes-form">
-            <label class="wish-label">From:</label>
-            <input type="text" id="wish-name" placeholder="Your Name" class="wish-input">
-            <label class="wish-label">Wishes and Message:</label>
-            <textarea id="wish-text" placeholder="Type your beautiful message here..." rows="4" class="wish-input"></textarea>
-            <button onclick="submitWish()" class="btn btn-accept" style="max-width:none; margin-top:10px;">Send Wish</button>
-        </div>
-    </section>
-
-    <!-- 09. Thank You Card Section -->
-    <section class="section-padding bg-white hidden" id="thank-you">
-        <h2 class="section-title">Thank You</h2>
-        <p class="section-text">From the bottom of our hearts, thank you for making our special day unforgettable.</p>
-        <div style="max-width: 600px; margin: 0 auto;">
-            <img src="thankyou-card.jpg" alt="Thank You Card" style="width: 100%; height: auto; display: block; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
-        </div>
     </section>
 
     <!-- 10. Inquiries Contact Section -->
@@ -727,7 +732,7 @@
         const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzxrThds-FXoVX5bXybD7NFkhIvuSkBC5aTmHARExp7ou4pIDWVBg9rsKyJOTBybSrDfA/exec';
         const PHONE_NUMBER = '94719428171';
         const WEDDING_DATE = new Date("2027-07-29T09:48:00+05:30").getTime();
-        const WEDDING_DAY_START = new Date("2027-07-29T00:00:00+05:30").getTime();
+
 
         const introVideoPC = document.getElementById('intro-video-pc');
         const introVideoMobile = document.getElementById('intro-video-mobile');
@@ -855,20 +860,95 @@
             alert('Please tap Send in WhatsApp to share your wish.');
         }
 
-        if (new Date().getTime() >= WEDDING_DAY_START) {
-            document.getElementById('rsvp-container').style.display = 'none';
-            document.getElementById('nav-rsvp').style.display = 'none'; 
+        // Website Settings order: RSVP, Wishes & Messages, Thank You.
+        const visibilityIds = ['rsvp-container','wishes','thank-you'];
+        const defaultSchedule = [
+            {mode:'AUTO',at:Date.parse('2027-07-28T23:59:00+05:30')},
+            {mode:'AUTO',at:WEDDING_DATE},
+            {mode:'AUTO',at:WEDDING_DATE}
+        ];
+        let schedule = defaultSchedule;
+        const orderedPanels = ['countdown','wishes','thank-you','preshoot','gallery','rsvp-container','contact'];
+        let lastLayout = '';
+        function renderVisibility(now=Date.now()) {
+            const visible = schedule.map(({mode,at},i) =>
+                mode==='SHOW' || (mode==='AUTO' && (i===0 ? now<at : now>=at)));
+            const before = now<WEDDING_DATE;
+            const layout = [before,...visible].join(',');
+            if(layout===lastLayout) return;
+            lastLayout=layout;
+            document.getElementById('countdown').hidden=!before;
+            visibilityIds.forEach((id,i)=>{
+                document.getElementById(id).hidden=!visible[i];
+                document.querySelector('#navbar a[href="#'+id+'"]').hidden=!visible[i];
+            });
+            // Details is ivory. Start with cream, counting only visible sections.
+            let cream=true;
+            orderedPanels.forEach(id=>{
+                const panel=document.getElementById(id);
+                if(panel.hidden) return;
+                panel.classList.toggle('bg-cream',cream);
+                panel.classList.toggle('bg-white',!cream);
+                cream=!cream;
+            });
+            document.getElementById('wedding-signature').style.backgroundColor=cream?'#F7F3E9':'#FDFBF7';
         }
+        const statusBox = document.getElementById('settings-check');
+        const checking = new URLSearchParams(location.search).get('settingscheck')==='1';
+        function reportState(message) {
+            if(!checking) return;
+            statusBox.hidden=false;
+            statusBox.textContent=message+' · '+schedule.map((s,i)=>['RSVP','Wishes','Thank You'][i]+' '+s.mode).join(' · ');
+        }
+        let fetchingSettings=false;
+        async function syncVisibility() {
+            if(fetchingSettings || document.hidden) return;
+            fetchingSettings=true;
+            const controller=new AbortController();
+            const abortTimer=setTimeout(()=>controller.abort(),10000);
+            try {
+                const response=await fetch(SCRIPT_URL+'?view=visibility&t='+Date.now(),{
+                    cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal
+                });
+                if(!response.ok) throw Error('Settings request failed');
+                const data=await response.json();
+                if(![1,2].includes(data.version) || !Array.isArray(data.settings) || data.settings.length!==3 ||
+                   !data.settings.every(s=>s && ['AUTO','SHOW','HIDE'].includes(s.mode) &&
+                     Number.isSafeInteger(s.at) && Math.abs(s.at)<8640000000000000)) throw Error('Invalid schedule');
+                schedule=data.settings;
+                // Retire the earlier template defaults when using the original settings add-on.
+                if(data.version===1) {
+                    const legacy=[Date.parse('2027-07-29T00:00:00+05:30'),Date.parse('2027-07-29T00:00:00+05:30'),Date.parse('2027-07-29T17:00:00+05:30')];
+                    if(schedule.every((item,i)=>item.at===legacy[i])) {
+                        schedule=schedule.map((item,i)=>({mode:item.mode,at:defaultSchedule[i].at}));
+                    }
+                }
+                reportState('Google Sheets connected');
+            } catch(err) {
+                reportState(schedule===defaultSchedule ? 'Using built-in schedule' : 'Using last loaded settings');
+            } finally {
+                clearTimeout(abortTimer);
+                fetchingSettings=false;
+                renderVisibility();
+            }
+        }
+        reportState('Checking Google Sheets');
+        renderVisibility();
+        syncVisibility();
+        function checkBoundary() {
+            const now=Date.now();
+            renderVisibility(now);
+            setTimeout(checkBoundary,1000-now%1000+5);
+        }
+        checkBoundary();
+        setInterval(syncVisibility,60000);
+        document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderVisibility();syncVisibility();}});
+        window.addEventListener('online',syncVisibility);
 
         function updateCountdown() {
             const remaining = Math.ceil((WEDDING_DATE - Date.now()) / 1000);
             if (remaining <= 0) {
-                const panel = document.getElementById('countdown');
-                panel.querySelector('.countdown-container').hidden = true;
-                panel.querySelector('.moment').hidden = true;
-                panel.querySelector('#countdown-title').textContent = 'Our Forever Has Begun';
-                panel.querySelector('.lead').textContent = '29 July 2027';
-                panel.querySelector('.closing').hidden = false;
+                renderVisibility();
                 return;
             }
             const values = [Math.floor(remaining/86400), Math.floor(remaining/3600)%24,
